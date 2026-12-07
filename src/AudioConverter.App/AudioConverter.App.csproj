@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AudioConverter</AssemblyName>
+    <RootNamespace>AudioConverter.App</RootNamespace>
+    <ApplicationIcon>..\..\assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Audio Converter</AssemblyTitle>
+    <Description>Converts one audio file at a time between common formats.</Description>
+    <BundleFFmpeg>true</BundleFFmpeg>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Application.ThemeMode (Windows 11 Fluent theme) is marked experimental in WPF. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AudioConverter.Core\AudioConverter.Core.csproj" />
+    <Resource Include="..\..\assets\AppIcon.ico" Link="Assets\AppIcon.ico" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+

@@ -1,0 +1,370 @@
+﻿<Window x:Class="AudioConverter.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AudioConverter.App"
+        xmlns:p="clr-namespace:AudioConverter.Core.Presentation;assembly=AudioConverter.Core"
+        Title="Audio Converter"
+        Icon="Assets/AppIcon.ico"
+        Width="680" Height="760" MinWidth="440" MinHeight="460"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        UseLayoutRounding="True"
+        AutomationProperties.AutomationId="MainWindow">
+    <Window.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <local:NullToVisibilityConverter x:Key="NullToVisibility" />
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,20,0,8" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+        </Style>
+        <Style x:Key="SecondaryText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,2,10,0" />
+        </Style>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Control" Command="{x:Static local:MainWindow.ChooseFileCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static local:MainWindow.ChooseFileCommand}" Executed="ChooseFile_Executed" CanExecute="ChooseFile_CanExecute" />
+    </Window.CommandBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="24,16,24,20" MaxWidth="860">
+
+                <!-- Header -->
+                <DockPanel Margin="0,0,0,4">
+                    <Image Source="Assets/AppIcon.ico" Width="32" Height="32" VerticalAlignment="Center" />
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Audio Converter" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Convert one audio file to another format." Style="{StaticResource SecondaryText}" FontSize="13" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Source -->
+                <TextBlock Text="Audio file" Style="{StaticResource SectionHeader}" />
+                <local:DropArea x:Name="DropZone" AutomationProperties.Name="Audio file drop area" AutomationProperties.AutomationId="DropZone" MinHeight="150">
+                    <Rectangle x:Name="DropZoneOutline" RadiusX="8" RadiusY="8" StrokeDashArray="4 3" StrokeThickness="1.5"
+                               Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                               Fill="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+
+                    <!-- Empty state -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20,22"
+                                Visibility="{Binding HasInputName, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="32" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock x:Name="DropPrompt" Text="Drop an audio file here" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,8" />
+                        <Button x:Name="ChooseFileButton" Content="Choose audio file…" HorizontalAlignment="Center" Padding="16,6"
+                                Command="{x:Static local:MainWindow.ChooseFileCommand}"
+                                AutomationProperties.AutomationId="ChooseFileButton" />
+                        <TextBlock Text="MP3, WAV, FLAC, M4A, AAC, OGG, Opus, AIFF or WMA · one file at a time"
+                                   Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,10,0,0" />
+                    </StackPanel>
+
+                    <!-- Selected file -->
+                    <Grid Margin="16,14" Visibility="{Binding HasInputName, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.RowSpan="2" Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="28" Margin="0,2,14,0"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Grid.Column="1" x:Name="InputFileNameText" Text="{Binding InputFileName}" FontSize="15" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding InputPath}"
+                                   AutomationProperties.AutomationId="InputFileName" AutomationProperties.HelpText="{Binding InputPath}" />
+                        <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding InputPath}" Style="{StaticResource SecondaryText}"
+                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding InputPath}" Margin="0,2,0,0" />
+
+                        <ItemsControl Grid.Column="1" Grid.Row="2" ItemsSource="{Binding InputDetails}" Margin="0,10,0,0" Focusable="False"
+                                      AutomationProperties.Name="File details" AutomationProperties.AutomationId="InputDetails">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type p:DetailItem}">
+                                    <StackPanel Margin="0,0,20,6" MaxWidth="360">
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource SecondaryText}" />
+                                        <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Grid.Column="1" Grid.Row="3" Margin="0,6,0,0"
+                                    Visibility="{Binding ShowTrackSelector, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="This file has several audio tracks. Choose one to convert:" Style="{StaticResource SecondaryText}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="TrackCombo" ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack}" DisplayMemberPath="Label"
+                                      IsEnabled="{Binding CanEditOptions}" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Audio track" AutomationProperties.AutomationId="TrackCombo" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Content="Choose audio file…" Command="{x:Static local:MainWindow.ChooseFileCommand}" Padding="12,5"
+                                    AutomationProperties.AutomationId="ChooseAnotherFileButton" />
+                            <TextBlock Text="or drop another file here" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Drag feedback overlay -->
+                    <Border x:Name="DropOverlay" CornerRadius="8" Visibility="Collapsed" IsHitTestVisible="False"
+                            Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}" Opacity="0.94">
+                        <TextBlock x:Name="DropOverlayText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" TextAlignment="Center" Margin="16" />
+                    </Border>
+                </local:DropArea>
+
+                <!-- Output -->
+                <TextBlock Text="Output" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Card}" IsEnabled="{Binding CanEditOptions}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Label Grid.Row="0" Content="_Output format" Target="{Binding ElementName=FormatCombo}" Padding="0" Margin="0,0,16,0"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="FormatCombo" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
+                                      MinWidth="240" HorizontalAlignment="Left"
+                                      AutomationProperties.Name="Output format" AutomationProperties.AutomationId="FormatCombo">
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                        <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+                                        <Setter Property="ToolTip" Value="{Binding Description}" />
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type p:FormatOption}">
+                                        <TextBlock Text="{Binding DisplayName}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Text="Save to" Style="{StaticResource FieldLabel}" Margin="0,14,16,0" VerticalAlignment="Top" />
+                            <Grid Grid.Row="1" Grid.Column="1" Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock x:Name="DestinationText" Text="{Binding DestinationFolder, TargetNullValue='Same folder as the audio file'}"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding DestinationFolder}"
+                                               AutomationProperties.AutomationId="DestinationFolder" />
+                                    <TextBlock Style="{StaticResource SecondaryText}" Margin="0,2,0,0"
+                                               Visibility="{Binding IsCustomDestination, Converter={StaticResource BoolToVisibility}}">
+                                        <Hyperlink Command="{Binding UseSourceFolderCommand}" AutomationProperties.AutomationId="UseSourceFolderLink">Use the source file's folder</Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                                <Button Grid.Column="1" x:Name="ChangeFolderButton" Content="Change folder…" Click="ChangeFolder_Click" VerticalAlignment="Center"
+                                        Padding="12,5" AutomationProperties.AutomationId="ChangeFolderButton" />
+                            </Grid>
+
+                            <TextBlock Grid.Row="2" Text="File name" Style="{StaticResource FieldLabel}" Margin="0,12,16,0" VerticalAlignment="Top" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ProposedNameText" Margin="0,12,0,0" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Text="{Binding ProposedFileName, TargetNullValue='—'}" ToolTip="{Binding ProposedPath}"
+                                       AutomationProperties.AutomationId="ProposedFileName" />
+
+                            <TextBlock Grid.Row="3" Text="Encoding" Style="{StaticResource FieldLabel}" Margin="0,8,16,0" VerticalAlignment="Top"
+                                       Visibility="{Binding PlanSummary, Converter={StaticResource NullToVisibility}}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PlanSummary}" Style="{StaticResource SecondaryText}" FontSize="13" Margin="0,8,0,0"
+                                       Visibility="{Binding PlanSummary, Converter={StaticResource NullToVisibility}}"
+                                       AutomationProperties.AutomationId="PlanSummary" />
+                        </Grid>
+
+                        <!-- Required changes (resampling, downmixing, precision) -->
+                        <Border Margin="0,14,0,0" Padding="12,10" CornerRadius="6" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                Visibility="{Binding HasPlanNotes, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <TextBlock Text="&#xE7BA;" Style="{StaticResource Glyph}" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                <ItemsControl ItemsSource="{Binding PlanNotes}" Focusable="False" AutomationProperties.AutomationId="PlanNotes"
+                                              AutomationProperties.Name="Changes required by this format">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,2" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Why Convert is unavailable -->
+                        <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="6" Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}"
+                                Visibility="{Binding PlanProblem, Converter={StaticResource NullToVisibility}}">
+                            <DockPanel>
+                                <TextBlock Text="&#xE783;" Style="{StaticResource Glyph}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                                <TextBlock Text="{Binding PlanProblem}" TextWrapping="Wrap" AutomationProperties.AutomationId="PlanProblem" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Lossy-source reminder -->
+                        <DockPanel Margin="0,12,0,0" Visibility="{Binding QualityNote, Converter={StaticResource NullToVisibility}}">
+                            <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="{Binding QualityNote}" Style="{StaticResource SecondaryText}" AutomationProperties.AutomationId="QualityNote" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Status -->
+                <Border x:Name="StatusPanel" Margin="0,20,0,0" Padding="16,14" CornerRadius="8" BorderThickness="1"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" AutomationProperties.AutomationId="StatusPanel">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Busy}">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorAttentionBackgroundBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Success}">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Warning}">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Error}">
+                                    <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock FontSize="16">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+                                        <Setter Property="Text" Value="&#xE946;" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Busy}">
+                                                <Setter Property="Text" Value="&#xE895;" />
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorAttentionBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Success}">
+                                                <Setter Property="Text" Value="&#xE930;" />
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Warning}">
+                                                <Setter Property="Text" Value="&#xE7BA;" />
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding StatusSeverity}" Value="{x:Static p:StatusSeverity.Error}">
+                                                <Setter Property="Text" Value="&#xE783;" />
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel>
+                                <TextBlock Text="{Binding StatusTitle}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="StatusTitle" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           AutomationProperties.AutomationId="StatusMessage" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <StackPanel Margin="26,10,0,0" Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibility}}">
+                            <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"
+                                         IsIndeterminate="{Binding IsProgressIndeterminate}"
+                                         AutomationProperties.Name="Conversion progress" AutomationProperties.AutomationId="ProgressBar" />
+                            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SecondaryText}" Margin="0,6,0,0"
+                                       Visibility="{Binding ProgressText, Converter={StaticResource NullToVisibility}}"
+                                       AutomationProperties.AutomationId="ProgressText" />
+                        </StackPanel>
+
+                        <!-- Success actions -->
+                        <StackPanel Margin="26,10,0,0" Visibility="{Binding HasOutput, Converter={StaticResource BoolToVisibility}}">
+                            <WrapPanel>
+                                <Button Content="Open file" Command="{Binding OpenOutputCommand}" Padding="12,5" Margin="0,0,8,4"
+                                        AutomationProperties.AutomationId="OpenFileButton" />
+                                <Button Content="Show in folder" Command="{Binding ShowOutputInFolderCommand}" Padding="12,5" Margin="0,0,8,4"
+                                        AutomationProperties.AutomationId="ShowInFolderButton" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding ActionMessage}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0"
+                                       Visibility="{Binding ActionMessage, Converter={StaticResource NullToVisibility}}" />
+                            <TextBlock Text="Choose or drop another file, or pick a different format and convert again." Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Technical details -->
+                        <Expander Margin="26,10,0,0" Header="Technical details" Visibility="{Binding HasErrorDetails, Converter={StaticResource BoolToVisibility}}"
+                                  AutomationProperties.AutomationId="DetailsExpander">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBox Text="{Binding ErrorDetails, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220"
+                                         VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                         AutomationProperties.Name="Technical details" AutomationProperties.AutomationId="DetailsText" />
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button Content="Copy details" Click="CopyDetails_Click" Padding="12,5" Margin="0,0,8,0" />
+                                    <Button Content="Open log folder" Command="{Binding OpenLogFolderCommand}" Padding="12,5" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                Background="{DynamicResource LayerFillColorDefaultBrush}">
+            <DockPanel Margin="24,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="CancelButton" Content="Cancel" Command="{Binding CancelCommand}" MinWidth="96" Padding="16,6" Margin="0,0,8,0"
+                            Visibility="{Binding IsConverting, Converter={StaticResource BoolToVisibility}}"
+                            AutomationProperties.AutomationId="CancelButton" />
+                    <Button x:Name="ConvertButton" Content="Convert" Command="{Binding ConvertCommand}" MinWidth="112" Padding="16,6"
+                            Style="{DynamicResource AccentButtonStyle}" AutomationProperties.AutomationId="ConvertButton" />
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           Text="{Binding ProposedFileName, StringFormat='Will save as {0}'}" ToolTip="{Binding ProposedPath}"
+                           Visibility="{Binding CanConvert, Converter={StaticResource BoolToVisibility}}" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

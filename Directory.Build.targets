@@ -1,0 +1,13 @@
+<Project>
+  <!-- Projects that set BundleFFmpeg=true get the pinned FFmpeg/ffprobe copied to <output>\ffmpeg\. -->
+  <ItemGroup Condition="'$(BundleFFmpeg)' == 'true'">
+    <None Include="$(FFmpegDir)ffmpeg.exe" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(FFmpegDir)ffprobe.exe" Link="ffmpeg\ffprobe.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(FFmpegDir)LICENSE.txt" Link="ffmpeg\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(FFmpegDir)README.txt" Link="ffmpeg\README.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(FFmpegDir)VERSION.txt" Link="ffmpeg\VERSION.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <Target Name="EnsureBundledFFmpeg" BeforeTargets="BeforeBuild" Condition="'$(BundleFFmpeg)' == 'true' And (!Exists('$(FFmpegDir)ffmpeg.exe') Or !Exists('$(FFmpegDir)ffprobe.exe'))">
+    <Error Text="Bundled FFmpeg not found in $(FFmpegDir). Run: pwsh scripts\Get-FFmpeg.ps1" />
+  </Target>
+</Project>

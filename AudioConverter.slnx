@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AudioConverter.App/AudioConverter.App.csproj" />
+    <Project Path="src/AudioConverter.Core/AudioConverter.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AudioConverter.Tests/AudioConverter.Tests.csproj" />
+  </Folder>
+</Solution>
