@@ -6,3 +6,6 @@ third_party/ffmpeg/*.exe
 TestResults/
 *.user
 .vs/
+.idea/
+*.iml
+claude_audio_converter_prompt.md
